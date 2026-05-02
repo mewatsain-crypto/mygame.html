@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pro Tap Game 🚀</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial;
+      background: linear-gradient(135deg, #1e1e2f, #3a3a6a);
+      color: white;
+    }
+    h1 { margin-top: 20px; }
+    #score, #combo, #timer {
+      font-size: 22px;
+      margin: 10px;
+    }
+    #tapBtn {
+      padding: 25px 50px;
+      font-size: 28px;
+      background: linear-gradient(45deg, red, orange);
+      border: none;
+      border-radius: 15px;
+      color: white;
+      margin-top: 20px;
+      transition: 0.1s;
+    }
+    #tapBtn:active {
+      transform: scale(0.9);
+    }
+    #gameOver {
+      font-size: 30px;
+      display: none;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🔥 Pro Tap Game</h1>
+
+<div id="score">Score: 0</div>
+<div id="combo">Combo: 0</div>
+<div id="timer">Time: 20</div>
+<div id="highScore">High Score: 0</div>
+
+<button id="tapBtn">TAP 🚀</button>
+<br><br>
+<button onclick="startGame()">Start</button>
+<button onclick="restartGame()">Restart</button>
+
+<div id="gameOver">🎉 Game Over!</div>
+
+<audio id="tapSound" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
+
+<script>
+let score = 0;
+let combo = 0;
+let timeLeft = 20;
+let gameRunning = false;
+
+let highScore = localStorage.getItem("highScore") || 0;
+document.getElementById("highScore").innerText = "High Score: " + highScore;
+
+let lastTap = 0;
+
+function startGame() {
+  score = 0;
+  combo = 0;
+  timeLeft = 20;
+  gameRunning = true;
+  document.getElementById("gameOver").style.display = "none";
+
+  let timer = setInterval(() => {
+    if (!gameRunning) return;
+    timeLeft--;
+    document.getElementById("timer").innerText = "Time: " + timeLeft;
+
+    if (timeLeft <= 0) {
+      endGame();
+      clearInterval(timer);
+    }
+  }, 1000);
+}
+
+document.getElementById("tapBtn").onclick = function() {
+  if (!gameRunning) return;
+
+  let now = Date.now();
+
+  if (now - lastTap < 1000) {
+    combo++;
+  } else {
+    combo = 1;
+  }
+
+  lastTap = now;
+
+  score += combo;
+
+  document.getElementById("score").innerText = "Score: " + score;
+  document.getElementById("combo").innerText = "Combo: " + combo;
+
+  document.getElementById("tapSound").play();
+};
+
+function endGame() {
+  gameRunning = false;
+  document.getElementById("gameOver").style.display = "block";
+
+  if (score > highScore) {
+    highScore = score;
+    localStorage.setItem("highScore", highScore);
+    document.getElementById("highScore").innerText = "High Score: " + highScore;
+  }
+}
+
+function restartGame() {
+  score = 0;
+  combo = 0;
+  timeLeft = 20;
+  gameRunning = false;
+
+  document.getElementById("score").innerText = "Score: 0";
+  document.getElementById("combo").innerText = "Combo: 0";
+  document.getElementById("timer").innerText = "Time: 20";
+  document.getElementById("gameOver").style.display = "none";
+}
+</script>
+
+</body>
+</html>
